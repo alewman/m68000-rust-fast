@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # A/B the replay benchmark: a base revision against the working tree,
 # alternately, on one core, best of ROUNDS each, under each layout.
 #

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Profile-guided optimization as an optional build (z80-rust-fast's shape):
 # instrument, train, merge, rebuild with the profile, then time the PGO
 # binary against the ordinary release build alternately on one core.

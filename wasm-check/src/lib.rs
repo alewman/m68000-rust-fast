@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! The checks that matter on a phone, run inside WebAssembly.
 //!
 //! Exports, called by scripts/wasm-check.mjs (Node) or any page:

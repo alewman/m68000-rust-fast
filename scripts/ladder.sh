@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Every rung, in order, against the reference checkout in external/.
 # Rung 3 (the two game replays, about 6 minutes each with PyPy) runs both
 # replays in parallel; SKIP3=1 leaves it out (and then this is not "the

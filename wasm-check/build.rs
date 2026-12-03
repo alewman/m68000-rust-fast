@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 //! Embed every manifest and reference trace of tests/data (rungs 1 and 5).
 use std::fmt::Write;
 use std::path::Path;

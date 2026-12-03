@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # The phone/browser target checked on its own terms: build wasm-check for
 # wasm32-unknown-unknown and run it under Node. Inside WebAssembly: the BCD
 # rung (SHA-256 of the hardware-verified table), rungs 1 and 5 (the 23

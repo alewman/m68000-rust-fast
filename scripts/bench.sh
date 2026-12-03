@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
 # Time the replay benchmark (m68k-replay-bench: the two MAME game replays
 # stepped bare), pinned to one core, under several code layouts, and report
 # each plus the minimum. z80-rust-fast's method: byte-identical hot code can
