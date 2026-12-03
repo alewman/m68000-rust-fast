@@ -135,7 +135,7 @@ scripts/rung2.sh
 scripts/rung3.sh                     # needs the replay manifests, below
 scripts/rung4.sh
 scripts/rung5.sh
-scripts/fetch_680x0.sh               # SingleStepTests/680x0 (68000/v1) at the pinned revision
+SST_680X0=<dir outside this repo> scripts/fetch_680x0.sh   # SingleStepTests/680x0 (68000/v1; no licence: kept outside)
 scripts/rung6.sh
 ```
 

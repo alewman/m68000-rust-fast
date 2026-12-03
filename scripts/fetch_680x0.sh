@@ -1,18 +1,38 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
 # Fetch the 68000 part of SingleStepTests/680x0 (Tom Harte's corpus) at the
-# revision m68000-python classifies. It has no license file: fetched for
-# local use only, never committed.
-# Usage: scripts/fetch_680x0.sh [destination]
+# revision m68000-python classifies. It has no license file: run only, never
+# committed, and (since 2026-12-03, licence clean-up wave 3) never kept inside
+# this MIT repository's working tree. Fetch it outside, into the directory
+# SST_680X0 names (for example under $EMU_TOOLS_GPL); rung6.sh reads it there.
+# Usage: SST_680X0=<dir outside this repository> scripts/fetch_680x0.sh
+#        scripts/fetch_680x0.sh <dir outside this repository>
 set -euo pipefail
 REVISION=e0d5ece9670205cc84a0101081837deb446f86a3
-DEST=${1:-"$(dirname "$0")/../external/680x0"}
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+DEST=${1:-${SST_680X0:-}}
+if [ -z "$DEST" ]; then
+    echo "fetch_680x0: name a destination outside this repository (argument or SST_680X0," \
+        "for example under \$EMU_TOOLS_GPL): the corpus has no licence and is not kept here" >&2
+    exit 3
+fi
+DEST=$(realpath -m "$DEST")
+case "$DEST/" in
+    "$ROOT"/*)
+        echo "fetch_680x0: $DEST is inside this MIT repository; choose a directory outside" \
+            "(for example under \$EMU_TOOLS_GPL)" >&2
+        exit 3
+        ;;
+esac
+mkdir -p "$DEST"
 if [ -e "$DEST/.revision" ] && [ "$(cat "$DEST/.revision")" = "$REVISION" ]; then
     echo "SingleStepTests/680x0 already at $REVISION in $DEST"
     exit 0
 fi
-rm -rf "$DEST"
-mkdir -p "$DEST"
+if [ -n "$(ls -A "$DEST")" ]; then
+    echo "fetch_680x0: $DEST is not empty; move it aside first" >&2
+    exit 1
+fi
 git -C "$DEST" init -q
 git -C "$DEST" sparse-checkout set --no-cone /68000/v1/
 git -C "$DEST" fetch -q --depth 1 --filter=blob:none https://github.com/SingleStepTests/680x0.git "$REVISION"
