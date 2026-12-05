@@ -53,3 +53,16 @@ to 17 during the session). The commit messages carry each measurement.
   rung 2 covers it natively).
 - Tagged `v0.1.0`: the core is `ec30440`'s, with the whole native ladder
   clean on it.
+
+## 2026-12-04: ladder after the licence clean-up (work-queue wave4-20)
+
+- Merged m68000-rust `fd45f83` (SPDX header on the CI workflow, README lineage line) and
+  gave `scripts/wasm-check.mjs` its header: emulator-lineage `lineage.py --for
+  m68000-rust-fast` reports every code, test, script and CI file with an SPDX header.
+- `scripts/ladder.sh` at `cdee6d9` (on `f4cf495`), corpus via
+  `SST_680X0` (outside the tree), reference checkout at m68000-python `587c2a2` (the pin
+  `4454d54` plus SPDX headers, docs and one comment in `src/`): **clean in 1232 s**. Rung 1
+  three manifests identical; rung 2 317,500 of 317,500 (`step_clocks` in 261,894); rung 4
+  BCD tables 525,312 inputs agree; rung 5 20 interrupt manifests identical; rung 6 the
+  classification is the reference's line for line; rung 3 both replays identical
+  (24,597,382 and 28,253,448 records). Machine load about 27-30 (timings not comparable).
