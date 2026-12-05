@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: MIT
 // Run wasm-check's exports under Node: the BCD rung, rungs 1 and 5, and a speed figure.
 import { readFileSync } from "fs";
 const { instance } = await WebAssembly.instantiate(readFileSync(process.argv[2]));
