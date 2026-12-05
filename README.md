@@ -1,5 +1,9 @@
 # m68000-rust-fast
 
+> **Lineage:** m68000-python → m68000-rust → **m68000-rust-fast** · megadrive-rust-fast and
+> sega32x-rust-fast use it · fixes start in m68000-python and flow down by merges ·
+> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+
 A fast fork of [m68000-rust](https://github.com/alewman/m68000-rust), the
 Rust transcription of [m68000-python](https://github.com/alewman/m68000-python),
 that stays provably equivalent to the reference at every processor
