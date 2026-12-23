@@ -102,10 +102,10 @@ Dated notes; the audit above is left as it was written.
 - **SPDX headers.** Besides every `src/` and `tests/` file (2026-11-19), every script and the CI
   workflow carry the header since `fd45f83` (2026-12-02). Markdown files get it as they are next
   edited; the README and every file of `docs/` carry it from 2026-12-22.
-- **The unlicensed test set.** `scripts/fetch_680x0.sh` still defaults to `external/680x0`
-  inside the checkout (git-ignored, never committed). m68000-rust-fast's copy refuses a
-  destination inside the repository since 2026-12-03; that change has not been made here and is
-  listed as owed in [status.md](status.md).
+- **The unlicensed test set.** Until 2026-12-23 `scripts/fetch_680x0.sh` defaulted to
+  `external/680x0` inside the checkout (git-ignored, never committed). It now refuses a
+  destination inside the repository, as m68000-rust-fast's copy has since 2026-12-03
+  ([validation.md](validation.md), "Notes of 2026-12-22").
 - **A count.** "Rung 1 ... identical (4 manifests ...)" in the wave 2 table is that day's record;
   the reference's kit has three example manifests at `4454d54`, and rung 1 diffs three.
 - **The README's detail** moved, whole, to [validation.md](validation.md) and

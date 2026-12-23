@@ -40,16 +40,17 @@ Continuous integration (format, lints, tests, rungs 2 and 4) was green on the pu
 | Check | Command | Count | Run |
 | --- | --- | --- | --- |
 | Rung 3: two recorded MAME 0.285 runs replayed through both cores | `scripts/rung3.sh` | System 16B Altered Beast 24,597,382 records and Genesis Altered Beast 28,253,448 records, both identical | 2026-11-19, against m68000-python `27c3792`, the reference on PyPy ([provenance.md](provenance.md), "Wave 2, second pass") |
-| Rung 6: SingleStepTests/680x0 (pin `e0d5ece`) classified as the reference classifies it | `scripts/rung6.sh` | 787,660 of 1,000,060 agree; the table equals the reference's line for line | 2026-11-19, the same run |
+| Rung 6: SingleStepTests/680x0 (pin `e0d5ece`) classified as the reference classifies it | `scripts/rung6.sh` | 787,660 of 1,000,060 agree; the table equals the reference's line for line | 2026-11-19, the same run; again on 2026-12-23 with m68000-python at `4454d54`, the same count and verdict |
 | All six rungs together | the six scripts | all pass | 2026-11-19, the same run |
 | Faults put in on purpose | by hand | V never set for ADD.w: rung 2 fails 250 cases and rung 6 fails; TAS's write two clocks early: rung 2 fails 2,108 cases | 2026-10-02 and 2026-10-03 ([build-record.md](build-record.md)) |
 | Speed, the reference's four workloads | `target/release/m68k-bench` | 101 to 157 million instructions a second | 2026-10-02, one run, one build |
 
 Why the rows of 2026-11-19 are still believed: the pinned reference `4454d54` has the tree of
 `27c3792` plus one line of a document (the pin's own record, [validation.md](validation.md)), and
-this crate's `src/` and `tests/` have not changed since the reset. What is not shown: rungs 3 and
-6 were not run at `fd45f83` itself. Rung 3 needs replay files made from MAME recordings of two
-games, which are not committed anywhere; rung 6 needs a test set with no licence.
+this crate's `src/` and `tests/` have not changed since the reset. What is not shown: rung 3 was
+not run since. It needs replay files made from MAME recordings of two games, which are not
+committed anywhere. Rung 6 needs a test set with no licence, kept outside this repository
+([validation.md](validation.md)).
 
 ## Upstream and downstream
 
@@ -76,9 +77,6 @@ will meet two new files with names it also uses or may use, `docs/status.md` and
 
 ## Owed
 
-- A run of all six rungs at the current commit, rungs 3 and 6 included.
-- `scripts/fetch_680x0.sh` still fetches the unlicensed 680x0 set into `external/` inside this
-  checkout when given no destination; the fork's script refuses that since 2026-12-03. The same
-  change is owed here ([validation.md](validation.md), "Notes of 2026-12-22").
+- A run of rung 3 at the current commit (the other five were run on 2026-12-22 and 2026-12-23).
 - A script that runs every rung in order (the fork has `scripts/ladder.sh`; this repository has
   only the six rung scripts), and a wider set of deliberate faults than the two on record.
