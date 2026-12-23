@@ -109,7 +109,7 @@ scripts/ladder.sh                                 # all six rungs; SKIP3=1 leave
 scripts/ab.sh BASE                                # the benchmark against commit BASE, three layouts
 ```
 
-The gate needs a m68000-python checkout, the test sets and the recorded game runs
+The rungs need a m68000-python checkout, the test sets and the recorded game runs
 ([docs/fast.md](docs/fast.md)). Continuous integration runs the format check, lints, tests, rungs 2 and 4.
 
 ## Where it sits in the family
@@ -124,7 +124,7 @@ m68000-rust. This fork last merged m68000-rust `fd45f83`, which transcribes m680
 
 ## More to read
 
-- [docs/fast.md](docs/fast.md): the changes that were kept, each with its measurement, the gate,
+- [docs/fast.md](docs/fast.md): the changes that were kept, each with its measurement, the rungs,
   the WebAssembly check, the programs and scripts.
 - [docs/not-kept.md](docs/not-kept.md): what was tried and removed, with numbers.
 - [docs/status.md](docs/status.md) and [docs/provenance.md](docs/provenance.md): the current
