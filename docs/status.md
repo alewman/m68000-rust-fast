@@ -69,8 +69,8 @@ the scripts and the workflow and the lineage line to the README.
 
 ## Branches
 
-`main` only, equal to `origin/main` at `fd45f83`. The documentation pass of 2026-12-22 is on the
-local branch `docs-2026-12-22`. When the fork m68000-rust-fast next merges this repository it
+`main` only. Its code is `fd45f83`'s; the documentation pass of 2026-12-22 sits on top of it and
+changes documents only. When the fork m68000-rust-fast next merges this repository it
 will meet two new files with names it also uses or may use, `docs/status.md` and
 `docs/validation.md`; the fork's own status page should win there.
 
