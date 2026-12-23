@@ -146,5 +146,5 @@ SingleStepTests/m68000 corpus (Copyright (c) 2024 SingleStepTests, MIT). Musashi
 autovector E-clock rule in `src/cpu.rs` is stated in our own words from MAME's `m68000.cpp`
 (Olivier Galibert, BSD-3-Clause); no MAME code is reproduced, and MAME's header-less m68000 files
 (GPL) are not used. SingleStepTests/680x0 is Tom Harte's (no licence stated; run only). WinUAE
-(Toni Wilen and the UAE authors, GPL) and MAME are otherwise only run, as closed boxes, by
-m68000-python's tooling. [docs/provenance.md](docs/provenance.md) has the record.
+(Toni Wilen and the UAE authors, GPL-2.0-only at the pinned commit) and MAME are otherwise only
+run, as closed boxes, by m68000-python's tooling. [docs/provenance.md](docs/provenance.md) has the record.
