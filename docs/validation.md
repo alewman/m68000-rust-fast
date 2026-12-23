@@ -59,6 +59,7 @@ scripts/rung2.sh
 scripts/rung3.sh                     # needs the replay manifests, below
 scripts/rung4.sh
 scripts/rung5.sh
+export SST_680X0=<dir>               # a directory outside this repository: the set has no licence
 scripts/fetch_680x0.sh               # SingleStepTests/680x0 (68000/v1) at the pinned revision
 scripts/rung6.sh
 ```
@@ -98,12 +99,12 @@ job of a `-fast` fork, as z80-rust-fast is for the Z80.
   above means equivalent to m68000-python on these inputs, and this crate is as right as that
   reference and no more. The one row whose expected values trace back to hardware is rung 4 (the
   table's rule was worked out from a Sega Genesis by the verifier's author).
-- **Where the 680x0 set is fetched.** `scripts/fetch_680x0.sh` takes a destination as its
-  argument and, without one, uses `external/680x0` inside this checkout (git-ignored). The test
-  set has no licence. The fork m68000-rust-fast changed its copy of the script on 2026-12-03 to
-  refuse a destination inside the repository; this repository's script has not had that change.
-  Until it does, pass a directory outside the checkout: `scripts/fetch_680x0.sh <dir>` and
-  `scripts/rung6.sh <dir>/68000/v1`.
+- **Where the 680x0 set is fetched.** The test set has no licence, so it is kept outside this
+  checkout, in the directory `SST_680X0` names (or the script's argument).
+  `scripts/fetch_680x0.sh` refuses to run without a destination, with one inside the repository,
+  or into a directory that is not empty, and `scripts/rung6.sh` reads `$SST_680X0/68000/v1`.
+  Both are m68000-rust-fast's scripts of 2026-12-03, carried here on 2026-12-23; before that the
+  default was the git-ignored `external/680x0`.
 - **The faults.** The two seeded faults and the hand-corrupted access value of
   [build-record.md](build-record.md) are all the fault testing this repository has had. No fault
   was tried against rungs 3 and 4.

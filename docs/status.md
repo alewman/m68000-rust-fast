@@ -77,8 +77,5 @@ will meet two new files with names it also uses or may use, `docs/status.md` and
 ## Owed
 
 - A run of all six rungs at the current commit, rungs 3 and 6 included.
-- `scripts/fetch_680x0.sh` still fetches the unlicensed 680x0 set into `external/` inside this
-  checkout when given no destination; the fork's script refuses that since 2026-12-03. The same
-  change is owed here ([validation.md](validation.md), "Notes of 2026-12-22").
 - A script that runs every rung in order (the fork has `scripts/ladder.sh`; this repository has
   only the six rung scripts), and a wider set of deliberate faults than the two on record.
