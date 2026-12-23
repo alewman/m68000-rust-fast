@@ -1,4 +1,9 @@
+<!-- SPDX-License-Identifier: MIT -->
 # The brief this repository was built from
+
+> **History.** The request of 2026-10-02 for this speed fork and the plan read from it, kept as
+> it was written. The current state is in [the README](../README.md), [status.md](status.md) and
+> [fast.md](fast.md); where they differ, they are right.
 
 ## The request (2026-10-02)
 

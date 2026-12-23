@@ -1,4 +1,10 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Build record
+
+> **History.** What happened when this fork was built and each time its gate was rerun, newest
+> last, kept as it was written. Commit hashes and the tag `v0.1.0` from before 2026-11-20 name a
+> history that was removed and no longer resolve. The current state is in
+> [the README](../README.md) and [status.md](status.md); where they differ, they are right.
 
 What happened when [handoff-brief.md](handoff-brief.md) was run, in order.
 All on 2026-10-02 (PDT), i9-13900K shared with other people's jobs (load 2

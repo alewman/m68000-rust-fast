@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Provenance
 
 Audit of 2026-11-13 (provenance audit wave 1). This crate is a speed fork of
@@ -100,3 +101,22 @@ its history rewrite and push).
   and stops with exit status 3 naming `SST_680X0` and `$EMU_TOOLS_GPL` when it is missing;
   `ladder.sh` passes no in-tree path any more. The old script's `rm -rf` of the destination
   became a refusal to fetch into a non-empty directory (house rule).
+
+## Notes, 2026-12-22 (documentation pass)
+
+Dated notes; the audit above is left as it was written.
+
+- **The pin and the hashes.** Statements above that a reference commit is "local, not yet
+  pushed" describe 2026-11-19. Since 2026-11-20 the reference is m68000-python `4454d54`
+  (public), by way of m68000-rust `fd45f83`. The hashes named above (`7b11f4d`, `27c3792`,
+  `7eb17ca`, `fb4ef51`, `e00bb12`, `b6af29a`) and the tag `v0.1.0` belong to histories removed on
+  2026-11-20 and no longer resolve; this repository has no tag.
+- **Downstream.** megadrive-rust-fast, megadrive-rust-turbo and segacd-rust-fast pin this crate
+  at `c896088` (their `Cargo.toml`, read 2026-12-22), which has the `src/` of `main`.
+- **SPDX headers.** Besides `src/`, `tests/` and `build.rs` (2026-11-19), every script and the
+  CI workflow carry the header since `666028d`, `a378f13` and `cdee6d9` (the last on
+  2026-12-04). Markdown files get it as they are next edited; the README and every file of
+  `docs/` carry it from 2026-12-22.
+- **The README's detail** moved, whole, to [fast.md](fast.md) and [not-kept.md](not-kept.md) on
+  2026-12-22; the licence paragraph is repeated unchanged in the new README with the credits of
+  `NOTICE` beside it.
