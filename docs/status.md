@@ -70,8 +70,9 @@ says. A fresh A/B of `main` against m68000-rust `fd45f83` on three layouts is ow
 
 ## Upstream and downstream
 
-Upstream is m68000-rust; the last merge is `fd45f83` (commit `a378f13`), and m68000-rust's `main`
-is still there, so nothing is waiting. Through it the reference is m68000-python `4454d54`.
+Upstream is m68000-rust; the last merge is `fd45f83` (commit `a378f13`), and m68000-rust's code
+has not changed since (its later commits are documents only), so no code is waiting. Through
+it the reference is m68000-python `4454d54`.
 
 | Depends on this fork | At revision (its `Cargo.toml`, read 2026-12-22) |
 | --- | --- |
@@ -82,7 +83,7 @@ Drive board. The Neo Geo, CP System II and Saturn fast boards use m68000-rust, n
 
 ## Branches
 
-- `main`, equal to `origin/main` at `291d055`.
+- `main`: its code is `291d055`'s; the commits after it change documents only.
 - `m68k-waitskip`, local only, two commits (`69ffb38`, `3cd0b1c`): the waiting-loop learner, not
   kept ([not-kept.md](not-kept.md)).
 - `docs-2026-12-22`, local: the documentation pass of that date.
