@@ -1,0 +1,101 @@
+<!-- SPDX-License-Identifier: MIT -->
+# Status
+
+Where `main` stands on 2026-12-22, at commit `291d055` (2026-12-04). Every count names the
+commit and the date of the run it came from. What the fork changed and how it was measured is
+in [fast.md](fast.md); what was tried and removed is in [not-kept.md](not-kept.md).
+
+Every rung shows agreement with m68000-python, the Python reference, or with a test set the
+reference also runs. None is evidence about a real 68000.
+
+The fork's history was rewritten on 2026-11-20: the parent's reset commit `6d701a5`, then the
+fork's whole own work squashed into one commit, `0809db4`. Hashes older than that (the speed
+tables' `60e7567` to `ec30440`, the tag `v0.1.0`, the hashes in the build records and in
+[provenance.md](provenance.md)) no longer resolve and are kept as the names of recorded runs.
+Since `0809db4`, `src/`, `tests/` and `build.rs` have not changed
+(`git log 0809db4..291d055 -- src tests build.rs` is empty); the later commits merged the
+parent, added licence header lines and moved the 680x0 test set outside the tree.
+
+## The gate, last full run (2026-12-04, commit `cdee6d9`)
+
+`scripts/ladder.sh`, clean in 1,232 s on a shared machine at load 27 to 30; the reference was a
+m68000-python checkout at `587c2a2` (the pinned `4454d54` plus licence headers, documents and
+one comment in `src/`), on PyPy for rungs 3 and 6 ([build-record.md](build-record.md)). `291d055`, the commit
+after, adds only that record.
+
+| Rung | Count |
+| --- | --- |
+| 1: three example programs side by side with the reference | 3 of 3 identical |
+| 2: SingleStepTests/m68000 (pin `64b2531`) | 317,500 of 317,500; the clock of each access in 261,894 |
+| 3: two recorded MAME 0.285 game runs replayed through both cores | 24,597,382 and 28,253,448 records identical |
+| 4: the BCD tables | 525,312 inputs agree |
+| 5: twenty interrupt and STOP scenarios side by side | 20 of 20 identical |
+| 6: SingleStepTests/680x0 (pin `e0d5ece`) classified | the reference's table line for line |
+
+## Checks run for this page (2026-12-22, commit `291d055`)
+
+rustc 1.93.1 on a shared Linux machine under load, at low priority; for rungs 1 and 5 the
+reference was m68000-python `587c2a2` on CPython 3.14.4.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Tests | `cargo test --release` | 4 passed |
+| Format and lints | `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings` | clean |
+| The core without the standard library | `cargo build --release --no-default-features --lib` | builds |
+| Rung 1 | `scripts/rung1.sh <m68000-python> <python>` | 3 of 3 `traces are identical` |
+| Rung 2 | `scripts/rung2.sh <corpus v1 directory>` | `TOTAL: 317500 passed, 0 failed / 317500 cases in 127 files; step_clocks checked in 261894` |
+| Rung 4 | `scripts/rung4.sh` | `BCD tables: all 525,312 inputs agree` |
+| Rung 5 | `scripts/rung5.sh <m68000-python> <python>` | 20 of 20 `traces are identical` |
+| The README's example | built as a program against this checkout, with the README's `Cargo.toml` rename, and run | its three assertions hold |
+
+Not rerun on 2026-12-22: rungs 3 and 6 (the game replays and the 680x0 set; the run of
+2026-12-04 above stands), `scripts/wasm-check.sh` (no `wasm32-unknown-unknown` toolchain on the
+machine used), and every speed measurement. Continuous integration (format, lints, tests, rungs
+2 and 4) was green on the push of `291d055` (2026-12-05).
+
+## Speed, as recorded
+
+| Measure | Figure | Run |
+| --- | --- | --- |
+| Two game replays on the minimal host, against the fork's starting point | x1.384, the least of three code layouts (0.382 s to 0.276 s, about 191 million instructions a second) | 2026-10-03, `scripts/ab.sh`, one core of a shared i9-13900K; commits since removed |
+| Four synthetic loops, the same comparison | x1.217 | the same |
+| Inside the Mega Drive board (megadrive-rust-fast) | x1.010 to x1.017 | that repository's README |
+| Inside the Neo Geo board (neogeo-rust-fast) | x1.007 to x1.030 on three layouts, inside its noise; not adopted | that repository's `docs/not-kept.md`, 2026-12 |
+| Inside WebAssembly under Node 22, the reference's "base" loop | about 112 million instructions a second (native 134 million) | 2026-10-03; 57.6 and 104.6 million on 2026-11-19 under load |
+
+None of these was repeated on 2026-12-22, and the first two cannot be repeated as written: their
+base commits are gone. The provenance rewrite of 2026-11-19 changed the divide clocks' code after
+they were measured; no A/B was run for it (the machine was loaded), which [provenance.md](provenance.md)
+says. A fresh A/B of `main` against m68000-rust `fd45f83` on three layouts is owed (below).
+
+## Upstream and downstream
+
+Upstream is m68000-rust; the last merge is `fd45f83` (commit `a378f13`), and m68000-rust's `main`
+is still there, so nothing is waiting. Through it the reference is m68000-python `4454d54`.
+
+| Depends on this fork | At revision (its `Cargo.toml`, read 2026-12-22) |
+| --- | --- |
+| megadrive-rust-fast, megadrive-rust-turbo, segacd-rust-fast | git revision `c896088` |
+
+`c896088` and `291d055` have the same `src/`. The 32X boards reach this core through the Mega
+Drive board. The Neo Geo, CP System II and Saturn fast boards use m68000-rust, not this fork.
+
+## Branches
+
+- `main`, equal to `origin/main` at `291d055`.
+- `m68k-waitskip`, local only, two commits (`69ffb38`, `3cd0b1c`): the waiting-loop learner, not
+  kept ([not-kept.md](not-kept.md)).
+- `docs-2026-12-22`, local: the documentation pass of that date.
+
+When m68000-rust's own documentation branch is merged here it brings `docs/status.md`,
+`docs/validation.md` and `docs/layout.md`. This page is the fork's and should win over the
+parent's `status.md`; by the convention already used for the brief and the build record, the
+parent's can be kept as `docs/m68000-rust-status.md`.
+
+## Owed
+
+- A speed comparison of `main` against m68000-rust `fd45f83` with `scripts/ab.sh` on three
+  layouts, so that the headline figure names commits that exist, and one on a small device.
+- `scripts/wasm-check.sh` at the current commit.
+- A run of deliberate faults through `scripts/ladder.sh` (none exists; 6502-rust-fast's
+  `scripts/seeded_faults.py` is the family's pattern).
