@@ -227,6 +227,9 @@ layouts, for a quiet machine).
 
 ## Notes of 2026-12-22
 
+- **Merging from the parent.** m68000-rust has its own `docs/status.md`. When it is merged here,
+  this fork's `docs/status.md` wins and the parent's is kept as `docs/m68000-rust-status.md`,
+  as its brief and build record already are.
 - **What "provably equivalent" means here.** The six rungs pass: on those inputs this crate
   gives what m68000-python gives (rungs 1, 3 and 5, side by side) or what m68000-python gets on
   the same test sets (rungs 2, 4 and 6). That is fidelity to the reference. It is not evidence
