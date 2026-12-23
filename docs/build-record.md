@@ -1,4 +1,10 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Build record
+
+> **History.** What happened when m68000-rust was built, on 2026-10-02 and 2026-10-03, kept as
+> it was written; its commit hashes name a history removed on 2026-11-20 and no longer resolve.
+> The current state is in [the README](../README.md) and [status.md](status.md); where they
+> differ, they are right.
 
 What happened when [handoff-brief.md](handoff-brief.md) was run, in order,
 with the numbers. All on 2026-10-02, local time (PDT), on an i9-13900K

@@ -1,4 +1,9 @@
+<!-- SPDX-License-Identifier: MIT -->
 # The brief this repository was built from
+
+> **History.** The request of 2026-10-02 for m68000-rust and the plan read from it, kept as it
+> was written. The current state is in [the README](../README.md) and [status.md](status.md);
+> where they differ, they are right.
 
 z80-rust was built from a written handoff prompt (kept in that repository's
 `docs/handoff-brief.md`). This one was not: the request was one sentence, and

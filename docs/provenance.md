@@ -1,3 +1,4 @@
+<!-- SPDX-License-Identifier: MIT -->
 # Provenance
 
 Audit of 2026-11-13 (provenance audit wave 1). This crate is a transcription
@@ -84,3 +85,29 @@ to check their header and the two names it cites, `vpa_sync` and `m_au`).
 `scripts/fetch_m68000python.sh` pins `27c3792` (local until m68000-python's
 history rewrite and push: the rewrite gives this tree a new commit, and the
 repin follows it).
+
+## Notes, 2026-12-22 (documentation pass)
+
+Dated notes; the audit above is left as it was written.
+
+- **The pin.** The statements above that a reference commit "exists only locally" or is "local
+  until m68000-python's history rewrite and push" describe 2026-11-19. Since 2026-11-20
+  `scripts/fetch_m68000python.sh` pins m68000-python `4454d54`, the public commit its history
+  was reset to, which has the tree of `27c3792` plus one line of a document. The hashes named
+  above (`7b11f4d`, `27c3792`, `f96150a`, `7172473`, `e00bb12`) belong to the two histories
+  removed on 2026-11-20 and no longer resolve.
+- **History.** The "History" section describes the repository before the reset. Since then
+  `main` is the only branch (there is no `board-hooks` branch; its two hooks are in `main`,
+  [layout.md](layout.md)), with no tags, and the crate is still not on crates.io.
+- **SPDX headers.** Besides every `src/` and `tests/` file (2026-11-19), every script and the CI
+  workflow carry the header since `fd45f83` (2026-12-02). Markdown files get it as they are next
+  edited; the README and every file of `docs/` carry it from 2026-12-22.
+- **The unlicensed test set.** `scripts/fetch_680x0.sh` still defaults to `external/680x0`
+  inside the checkout (git-ignored, never committed). m68000-rust-fast's copy refuses a
+  destination inside the repository since 2026-12-03; that change has not been made here and is
+  listed as owed in [status.md](status.md).
+- **A count.** "Rung 1 ... identical (4 manifests ...)" in the wave 2 table is that day's record;
+  the reference's kit has three example manifests at `4454d54`, and rung 1 diffs three.
+- **The README's detail** moved, whole, to [validation.md](validation.md) and
+  [layout.md](layout.md) on 2026-12-22; the licence paragraph is repeated unchanged in the new
+  README with the credits of `NOTICE` beside it.
