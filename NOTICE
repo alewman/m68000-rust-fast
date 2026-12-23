@@ -10,5 +10,6 @@ followed in src/bcd.rs. The autovector E-clock rule in src/cpu.rs is stated
 in our own words from MAME's m68000.cpp (Olivier Galibert, BSD-3-Clause); no
 MAME code is reproduced, and MAME's header-less m68000 files (m68000gen.py,
 m68000.lst, the generated handlers; GPL) are not used. WinUAE
-(GPL-2.0-or-later) and MAME are otherwise only run, as closed boxes, by
-m68000-python's tooling.
+(Toni Wilen and the UAE authors, GPL-2.0-only at the pinned commit, 6e0d5ae:
+its COPYING is the GPL version 2 text and the project states no "or later")
+and MAME are otherwise only run, as closed boxes, by m68000-python's tooling.
