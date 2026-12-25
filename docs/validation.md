@@ -110,3 +110,15 @@ job of a `-fast` fork, as z80-rust-fast is for the Z80.
   was tried against rungs 3 and 4.
 - **Speed.** The table is one run of 2026-10-02 on one build; it was not repeated and no other
   code layout was measured.
+
+
+## Notes of 2026-12-25
+
+- **The merge and the pin.** The fork last merged m68000-rust `b3783d7`, its carry of
+  m68000-python `de16351` (`ipl_sample_clock`, the tree of `21f3ed1`). Rung 7
+  (`scripts/rung7.sh`, `src/bin/m68k-ipl.rs`) compares every opcode's sample clock with the
+  reference's set-up: 131,070 lines identical.
+- **Faults.** `scripts/seeded_faults.py` has the parent's nine faults and two of the fork's
+  (the field not cleared on the fast path of `step()`, and not cleared on the halted return
+  of `step_slow()`); all 11 are caught by `tests/ipl_sample.rs`.
+- **Speed.** `scripts/ab.sh 775e6f0` (three layouts, both sides timed alternately): default x0.897 (0.271 to 0.302 s), noalign x0.923 (0.274 to 0.297 s), nf5 x1.069 (0.280 to 0.262 s); the minimum over layouts x1.034 (0.271 to 0.262 s). A loss on two layouts, reported; the field stays (a loss is not a reason to drop the field).

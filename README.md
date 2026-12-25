@@ -90,22 +90,23 @@ faster where that matters. Neither says anything about the real chip.
 
 | Check | What runs | Passing shows |
 | --- | --- | --- |
-| m68000-rust's six rungs, run on this code (`scripts/ladder.sh`) | example programs, 20 interrupt scenarios and two recorded game runs side by side with m68000-python; SingleStepTests/m68000, the BCD tables and SingleStepTests/680x0 in Rust | the parent's counts exactly: 3 of 3 and 20 of 20 identical traces, 24,597,382 and 28,253,448 identical records, 317,500 of 317,500 cases, 525,312 BCD results, the reference's 680x0 table line for line |
+| m68000-rust's seven rungs, run on this code (`scripts/ladder.sh`) | example programs, 20 interrupt scenarios and two recorded game runs side by side with m68000-python; SingleStepTests/m68000, the BCD tables and SingleStepTests/680x0 in Rust; `ipl_sample_clock` for every opcode | the parent's counts exactly: 3 of 3 and 20 of 20 identical traces, 24,597,382 and 28,253,448 identical records, 317,500 of 317,500 cases, 525,312 BCD results, the reference's 680x0 table line for line, 131,070 lines of the sample clock |
 | The same core inside WebAssembly (`scripts/wasm-check.sh`) | the BCD tables and the 23 example and interrupt traces, under Node | 525,312 agree and 23 of 23 match: the `no_std` build computes the same |
 | The benchmark's own host (`m68k-replay-bench --check`) | the two game runs on the minimal host | the same instruction and clock counts as on the checking host, so the benchmark times the real work |
 | Speed, three code layouts (`scripts/ab.sh`) | base and candidate built three ways and timed alternately on one core | a change is kept only if it wins on every layout; a single build can win by where the linker puts code |
 | Speed in a whole machine | the family's Mega Drive and Neo Geo emulators with and without this fork | 1.0% to 1.7%, and no measurable gain |
 
-The six rungs were last run together at `cdee6d9` on 2026-12-04 (1,232 s); nothing in `src/` has
-changed since. Rungs 1, 2, 4 and 5 and `cargo test` were rerun on 2026-12-22 at `291d055` and
-pass. Deliberate faults are thin: of two planted in the WebAssembly check one was caught (no trace
-there exercises the other), and the parent's two were caught by rung 2.
+The seven rungs were last run together at `5df8911` on 2026-12-25 against m68000-python
+`de16351` (804 s on a shared machine under load); `cargo test --release` passes 11
+tests, the format and lints are clean and `scripts/seeded_faults.py` catches all 11 faults
+(the parent's nine and two of the fork's own).
 [docs/status.md](docs/status.md) has every command, count, commit and date.
 
 ```console
-cargo test --release                              # 4 tests, seconds, needs nothing else
+cargo test --release                              # 11 tests, seconds, needs nothing else
 cargo build --release --no-default-features --lib # the core without the standard library
-scripts/ladder.sh                                 # all six rungs; SKIP3=1 leaves out the game runs
+scripts/ladder.sh                                 # all seven rungs; SKIP3=1 leaves out the game runs
+python3 scripts/seeded_faults.py --list           # the seeded faults of the ipl_sample_clock rule
 scripts/ab.sh BASE                                # the benchmark against commit BASE, three layouts
 ```
 
@@ -119,8 +120,9 @@ the specification, where hardware behaviour is defined and corrected; the Rust o
 line by line and must match it on every bus cycle; the fast one (this) may optimise freely but
 must not change a cycle, and must show a speed gain on every code layout it is measured on. A
 wrong behaviour found here is reported to m68000-python, fixed there, and arrives here by merging
-m68000-rust. This fork last merged m68000-rust `fd45f83`, which transcribes m68000-python
-`4454d54`. megadrive-rust-fast and segacd-rust-fast (not public yet) pin it at a fixed revision.
+m68000-rust. This fork last merged m68000-rust `b3783d7`, its carry of m68000-python `de16351`
+(whose `src/` is `4454d54`'s plus `ipl_sample_clock`). megadrive-rust-fast and
+segacd-rust-fast (not public yet) pin it at a fixed revision.
 
 ## More to read
 

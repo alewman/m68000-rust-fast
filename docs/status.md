@@ -1,12 +1,34 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Status
 
-Where `main` stands on 2026-12-22, at commit `291d055` (2026-12-04). Every count names the
-commit and the date of the run it came from. What the fork changed and how it was measured is
-in [fast.md](fast.md); what was tried and removed is in [not-kept.md](not-kept.md).
+Where the fork stands on 2026-12-25, at commit `5df8911` (the merge of m68000-rust
+`b3783d7` and its carry of m68000-python `de16351`); the sections of 2026-12-22 below are
+the baseline it was carried on. Every count names the commit and the date of the run it came
+from. What the fork changed and how it was measured is in [fast.md](fast.md); what was tried
+and removed is in [not-kept.md](not-kept.md).
 
 Every rung shows agreement with m68000-python, the Python reference, or with a test set the
 reference also runs. None is evidence about a real 68000.
+
+## The 68000's own sample (2026-12-25, commit `5df8911`)
+
+The merge of m68000-rust `b3783d7` (m68000-python `de16351`): `ipl_sample_clock` in
+`M68000` (not in `CpuState`), set in both prefetches and the handlers whose microcode
+loads IR earlier, cleared at the start of every step and after a halt; the fork's own
+places -- the fast path of `step()`, the halted return of `step_slow()`, and the start of
+`step_slow()` -- clear it too. `scripts/ladder.sh` now runs rung 7.
+
+rustc 1.100.1 on a shared Linux machine under load, at low priority; the reference was
+m68000-python `de16351` on PyPy for rungs 3, 6 and 7.
+
+| Check | Command | Result |
+| --- | --- | --- |
+| Tests | `cargo test --release` | 11 passed |
+| Format and lints | `cargo fmt --check`, `cargo clippy --release --all-targets -- -D warnings` | clean |
+| The core without the standard library | `cargo build --release --no-default-features --lib` | builds |
+| The ladder, all seven rungs | `scripts/ladder.sh` | clean in 804 s: rung 1 (3 of 3 identical), rung 2 (317,500 of 317,500; the clock of each access in 261,894), rung 4 (525,312 inputs agree), rung 5 (20 of 20 identical), rung 7 (ipl_sample_clock is the reference's for every opcode (131,070 lines)), rung 6 (the reference's classification, line for line), rung 3 (genesis 28,253,448 records and altbeast 24,597,382 records, both `traces are identical`) |
+| Deliberate faults | `python3 scripts/seeded_faults.py` | 11 of 11 caught: the parent's nine and two of the fork's (the field not cleared on the fast path; not cleared on the halted return) |
+| Speed against the base of the carry (`775e6f0`) | `scripts/ab.sh 775e6f0` | default x0.897 (0.271 to 0.302 s), noalign x0.923 (0.274 to 0.297 s), nf5 x1.069 (0.280 to 0.262 s); the minimum over layouts x1.034 (0.271 to 0.262 s). A loss on two layouts, reported; the field stays (a loss is not a reason to drop the field) |
 
 The fork's history was rewritten on 2026-11-20: the parent's reset commit `6d701a5`, then the
 fork's whole own work squashed into one commit, `0809db4`. Hashes older than that (the speed
@@ -70,9 +92,9 @@ says. A fresh A/B of `main` against m68000-rust `fd45f83` on three layouts is ow
 
 ## Upstream and downstream
 
-Upstream is m68000-rust; the last merge is `fd45f83` (commit `a378f13`), and m68000-rust's code
-has not changed since (its later commits are documents only), so no code is waiting. Through
-it the reference is m68000-python `4454d54`.
+Upstream is m68000-rust; the last merge is `b3783d7` (commit `8ef88c9`), its carry of
+m68000-python `de16351` (`ipl_sample_clock`), with `5df8911` putting rung 7 in
+`scripts/ladder.sh`. Through it the reference is m68000-python `de16351`.
 
 | Depends on this fork | At revision (its `Cargo.toml`, read 2026-12-22) |
 | --- | --- |
@@ -95,8 +117,4 @@ parent's can be kept as `docs/m68000-rust-status.md`.
 
 ## Owed
 
-- A speed comparison of `main` against m68000-rust `fd45f83` with `scripts/ab.sh` on three
-  layouts, so that the headline figure names commits that exist, and one on a small device.
-- `scripts/wasm-check.sh` at the current commit.
-- A run of deliberate faults through `scripts/ladder.sh` (none exists; 6502-rust-fast's
-  `scripts/seeded_faults.py` is the family's pattern).
+- A speed comparison on a small device, and `scripts/wasm-check.sh` at the current commit.
