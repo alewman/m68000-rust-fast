@@ -41,6 +41,7 @@ impl<B: Bus> M68000<B> {
             fault_pc: 0,
             opcode: 0,
             cycles: 0,
+            ipl_clock: -1,
             clock: 0,
             ipl: 0,
             nmi_edge: false,
@@ -204,6 +205,7 @@ impl<B: Bus> M68000<B> {
             // initial PC, BERR on a vector) is a double bus fault: halt
             // (UM 5.4.4).
             self.halted = true;
+            self.ipl_clock = -1;
         }
         self.clock += u64::from(self.cycles);
         self.cycles
@@ -219,6 +221,46 @@ impl<B: Bus> M68000<B> {
         self.cycles
     }
 
+    /// The clock of the last step at which the interrupt inputs were sampled
+    /// (read-only); the reference's `M68000CPU.ipl_sample_clock`.
+    ///
+    /// Read it between steps. The chip does not look at IPL2-IPL0 at the
+    /// boundary itself but some clocks before it, and how many depends on the
+    /// instruction: at the start of the last microword that loads IR from IRC.
+    /// For most instructions that is the closing prefetch, 4 clocks before
+    /// the end; MOVE.L to `-(An)` samples 12 before its end and a MOVEM
+    /// load from `(An)+` at its first data read, however long the list.
+    ///
+    /// The core itself takes the level [`M68000::set_ipl`] last gave it, so a
+    /// host that wants the chip's boundary compares: a level that reached
+    /// the inputs, their synchroniser's delay included, by `clock` at the
+    /// step's start plus this value goes to `set_ipl` now; a later one
+    /// after one more `step()`. Ignoring it changes nothing.
+    ///
+    /// It describes the last step only and is not in [`M68000::capture_state`]:
+    /// a host works its deadline out when the step ends and keeps that as
+    /// its own state, or the first step after a restore goes wrong.
+    ///
+    /// None after a step that loaded no instruction: STOP, a stopped or
+    /// halted CPU's idle clocks, the step or reset that halts the CPU, and
+    /// before the first step.
+    ///
+    /// Not every number is a measured one. For these steps it is the
+    /// closing prefetch by the rule alone, a HYPOTHESIS: the entries of
+    /// interrupts, trace, traps, faults and every other exception; RTE; and
+    /// an SR write that changes the mask or the mode. Whether the chip can
+    /// miss a level 7 edge between two samples is not known either (the
+    /// core takes every edge `set_ipl` shows it). The measured forms:
+    /// `validation/ipl_sampling.tsv` in m68000-python; the evidence:
+    /// docs/interrupt-lifecycle.md, "When the inputs are sampled".
+    pub fn ipl_sample_clock(&self) -> Option<u32> {
+        if self.ipl_clock < 0 {
+            None
+        } else {
+            Some(self.ipl_clock as u32)
+        }
+    }
+
     /// Run one instruction or one exception entry; return its clock count.
     ///
     /// At an instruction boundary, in this order: a halted CPU idles; a
@@ -227,6 +269,7 @@ impl<B: Bus> M68000<B> {
     /// edge, is taken (UM 6.3.2); a stopped CPU idles; otherwise the
     /// instruction in IR runs.
     pub fn step(&mut self) -> u32 {
+        self.ipl_clock = -1; // until a prefetch sets it; STOP and idle steps have none
         if self.halted {
             self.cycles = 4;
             self.clock += 4;

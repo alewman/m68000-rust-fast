@@ -50,12 +50,18 @@ impl<B: Bus> M68000<B> {
             let address = self.r[8 + register];
             self.flags_logic(value, size);
             self.commit_pc();
+            let sample = self.cycles;
             self.write(size, address, value)?;
             if kind == POSTINC {
                 // after the write: a faulting write leaves An alone
                 self.r[8 + register] = address.wrapping_add(self.step_size(register, size));
             }
-            return self.prefetch();
+            self.prefetch()?;
+            if kind == POSTINC {
+                // IR is loaded with the write (rmiw1, mmiw1).
+                self.ipl_clock = sample as i32;
+            }
+            return Ok(());
         }
         if kind == PREDEC {
             let address = self.r[8 + register].wrapping_sub(self.step_size(register, size));
@@ -118,12 +124,18 @@ impl<B: Bus> M68000<B> {
                 self.flags_low_word(value);
                 self.write_word(address, high)?;
             }
+            let sample = self.cycles;
             self.write_word(address.wrapping_add(2), low)?;
             if kind == POSTINC {
                 self.r[8 + register] = address.wrapping_add(4);
             }
             self.flags_high_word(value);
-            return self.prefetch();
+            self.prefetch()?;
+            if kind == POSTINC || from_register {
+                // IR is loaded with the second write (rmil2, mmil2, rmrl2).
+                self.ipl_clock = sample as i32;
+            }
+            return Ok(());
         }
         if kind == PREDEC {
             let address = self.r[8 + register].wrapping_sub(4);
@@ -156,9 +168,15 @@ impl<B: Bus> M68000<B> {
                 self.flags_high_word(value);
                 self.write_word(address, high)?;
             }
+            let sample = self.cycles;
             self.write_word(address.wrapping_add(2), low)?;
             self.flags_high_word(value);
-            return self.prefetch();
+            self.prefetch()?;
+            if from_register {
+                // IR is loaded with the second write (rmdl3).
+                self.ipl_clock = sample as i32;
+            }
+            return Ok(());
         }
         let address = if kind == ABSW {
             self.commit_pc();
@@ -234,6 +252,7 @@ impl<B: Bus> M68000<B> {
                 self.ea_address(kind, register, 2)?
             };
             self.commit_pc();
+            let sample = self.cycles;
             for index in 0..16 {
                 if mask & (1 << index) != 0 {
                     if size == 4 {
@@ -250,7 +269,13 @@ impl<B: Bus> M68000<B> {
             if kind == POSTINC {
                 self.r[8 + register] = address;
             }
-            return self.prefetch();
+            self.prefetch()?;
+            if kind == POSTINC {
+                // IR is loaded with the first data read only (popm2), however
+                // long the list: the reads after it do not sample again.
+                self.ipl_clock = sample as i32;
+            }
+            return Ok(());
         }
         if kind == PREDEC {
             let mut address = self.r[8 + register];
@@ -310,15 +335,19 @@ impl<B: Bus> M68000<B> {
                 self.write_byte(address, value >> (8 * index))?;
                 address = address.wrapping_add(2);
             }
-        } else {
-            let mut value = 0u32;
-            for _ in 0..count {
-                value = (value << 8) | self.read_byte(address)?;
-                address = address.wrapping_add(2);
-            }
-            self.write_register(dn, count as usize, value);
+            return self.prefetch();
         }
-        self.prefetch()
+        let mut value = 0u32;
+        let mut sample = 0u32;
+        for _ in 0..count {
+            sample = self.cycles;
+            value = (value << 8) | self.read_byte(address)?;
+            address = address.wrapping_add(2);
+        }
+        self.write_register(dn, count as usize, value);
+        self.prefetch()?;
+        self.ipl_clock = sample as i32; // IR is loaded with the last byte's read (mpiw3)
+        Ok(())
     }
 
     // -- effective addresses as values (PRM 4-110, 4-159) ----------------------
@@ -350,14 +379,16 @@ impl<B: Bus> M68000<B> {
     pub(crate) fn op_pea(&mut self, opcode: u16) -> Step {
         let kind = ea_kind(opcode);
         let address = self.control_ea(kind, usize::from(opcode & 7))?;
-        if matches!(kind, INDEX | PCINDEX) {
-            self.cycles += 2;
-        }
         if matches!(kind, ABSW | ABSL) {
             self.push_long(address)?;
             return self.prefetch();
         }
+        let sample = self.cycles; // indexed, IR is loaded in the idle microword (peax4)
+        if matches!(kind, INDEX | PCINDEX) {
+            self.cycles += 2;
+        }
         self.prefetch_before_write()?;
+        self.ipl_clock = sample as i32;
         self.push_long(address)
     }
 
@@ -373,9 +404,12 @@ impl<B: Bus> M68000<B> {
         let value = self.r[an]; // LINK A7 pushes A7 as it was before the push
         let sp = self.r[15].wrapping_sub(4);
         self.r[an] = sp;
+        let sample = self.cycles; // IR is loaded with the first write (link3)
         self.write_long(sp, value)?;
         self.r[15] = sp.wrapping_add(displacement);
-        self.prefetch()
+        self.prefetch()?;
+        self.ipl_clock = sample as i32;
+        Ok(())
     }
 
     /// UNLK -- SP <- An, An <- (SP)+ (PRM 4-194; UM Table 8-12: 12 clocks).
@@ -388,7 +422,9 @@ impl<B: Bus> M68000<B> {
         let value = self.read_long(address)?; // SP moves only once both words are in
         self.r[15] = address.wrapping_add(4);
         self.r[an] = value;
-        self.prefetch()
+        self.prefetch()?;
+        self.ipl_clock -= 4; // IR is loaded with the second stack read (unlk2)
+        Ok(())
     }
 
     // -- register shuffles (PRM 4-105, 4-187, 4-106) ------------------------------
