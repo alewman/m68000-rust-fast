@@ -1,0 +1,260 @@
+# SPDX-License-Identifier: MIT
+# When each instruction samples IPL2-IPL0, in clocks before its end.
+# "before end": this core's ipl_sample_clock, the start of the last microword that loads IR
+#   from IRC; "microword" is its label in the charts of US 4,325,121 (DOC, facts only).
+# "refused", "taken" (OBSERVED): Nuked-MD run as a closed box, 224 interrupts a form. An
+#   interrupt whose line rose this many clocks before the end of the instruction was still
+#   refused, or was already taken, counted from NOP's own threshold (4 clocks by definition).
+#   The detector gives differences from NOP, not NOP's own sampling clock.
+# "Moira": Moira a029fe0 (MIT) run, on the same scale; it is not a referee here.
+# "before": words run first in each slot, after the common registers (tests/test_ipl_sample.py).
+instruction	before	words	clocks	before end	microword	refused	taken	Moira
+nop		4e71	4	4	the closing prefetch	3.93	4.07	4
+move.b d0,d3		1600	4	4	the closing prefetch	3.93	4.07	4
+move.b #,d3		163c 0034	8	4	the closing prefetch	3.79	4.07	4
+move.b (a1),d3		1611	8	4	the closing prefetch	3.93	4.07	4
+move.b d0,(a0)		1080	8	4	the closing prefetch	3.93	4.07	4
+move.b #,(a0)		10bc 0034	12	4	the closing prefetch	3.79	4.21	4
+move.b (a1),(a0)		1091	12	4	the closing prefetch	3.79	4.50	4
+move.b d0,(a0)+		10c0	8	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.b #,(a0)+		10fc 0034	12	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.b (a1),(a0)+		10d1	12	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.b d0,-(a0)		1100	8	8	the closing prefetch	7.64	8.21	8
+move.b #,-(a0)		113c 0034	12	8	the closing prefetch	7.93	8.21	8
+move.b (a1),-(a0)		1111	12	8	the closing prefetch	7.93	8.07	8
+move.b d0,8(a0)		1140 0008	12	4	the closing prefetch	3.93	4.07	4
+move.b #,8(a0)		117c 0034 0008	16	4	the closing prefetch	3.36	4.07	4
+move.b (a1),8(a0)		1151 0008	16	4	the closing prefetch	3.79	4.07	4
+move.b d0,8(a0,d5.w)		1180 5008	14	4	the closing prefetch	3.93	4.07	4
+move.b #,8(a0,d5.w)		11bc 0034 5008	18	4	the closing prefetch	3.93	4.07	4
+move.b (a1),8(a0,d5.w)		1191 5008	18	4	the closing prefetch	3.93	4.21	4
+move.b d0,$9000.w		11c0 9000	12	4	the closing prefetch	3.79	4.07	4
+move.b #,$9000.w		11fc 0034 9000	16	4	the closing prefetch	3.93	4.07	4
+move.b (a1),$9000.w		11d1 9000	16	4	the closing prefetch	3.93	4.50	4
+move.b d0,$FF1000.l		13c0 00ff 1000	16	4	the closing prefetch	3.93	4.07	4
+move.b #,$FF1000.l		13fc 0034 00ff 1000	20	4	the closing prefetch	3.93	4.07	4
+move.b (a1),$FF1000.l		13d1 00ff 1000	20	4	the closing prefetch	3.50	4.21	4
+move.w d0,d3		3600	4	4	the closing prefetch	3.93	4.07	4
+move.w #,d3		363c 0034	8	4	the closing prefetch	3.79	4.07	4
+move.w (a1),d3		3611	8	4	the closing prefetch	3.93	4.07	4
+move.w d0,(a0)		3080	8	4	the closing prefetch	3.93	4.07	4
+move.w #,(a0)		30bc 0034	12	4	the closing prefetch	3.79	4.21	4
+move.w (a1),(a0)		3091	12	4	the closing prefetch	3.79	4.50	4
+move.w d0,(a0)+		30c0	8	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.w #,(a0)+		30fc 0034	12	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.w (a1),(a0)+		30d1	12	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.w d0,-(a0)		3100	8	8	the closing prefetch	7.64	8.21	8
+move.w #,-(a0)		313c 0034	12	8	the closing prefetch	7.93	8.21	8
+move.w (a1),-(a0)		3111	12	8	the closing prefetch	7.93	8.07	8
+move.w d0,8(a0)		3140 0008	12	4	the closing prefetch	3.93	4.07	4
+move.w #,8(a0)		317c 0034 0008	16	4	the closing prefetch	3.36	4.07	4
+move.w (a1),8(a0)		3151 0008	16	4	the closing prefetch	3.79	4.07	4
+move.w d0,8(a0,d5.w)		3180 5008	14	4	the closing prefetch	3.93	4.07	4
+move.w #,8(a0,d5.w)		31bc 0034 5008	18	4	the closing prefetch	3.93	4.07	4
+move.w (a1),8(a0,d5.w)		3191 5008	18	4	the closing prefetch	3.93	4.21	4
+move.w d0,$9000.w		31c0 9000	12	4	the closing prefetch	3.79	4.07	4
+move.w #,$9000.w		31fc 0034 9000	16	4	the closing prefetch	3.93	4.07	4
+move.w (a1),$9000.w		31d1 9000	16	4	the closing prefetch	3.93	4.50	4
+move.w d0,$FF1000.l		33c0 00ff 1000	16	4	the closing prefetch	3.93	4.07	4
+move.w #,$FF1000.l		33fc 0034 00ff 1000	20	4	the closing prefetch	3.93	4.07	4
+move.w (a1),$FF1000.l		33d1 00ff 1000	20	4	the closing prefetch	3.50	4.21	4
+move.l d0,d3		2600	4	4	the closing prefetch	3.93	4.07	4
+move.l #,d3		263c 0000 1234	12	4	the closing prefetch	3.93	4.36	4
+move.l (a1),d3		2611	12	4	the closing prefetch	3.93	4.07	4
+move.l d0,(a0)		2080	12	8	rmrl2; rmdl3	7.79	8.21	8
+move.l #,(a0)		20bc 0000 1234	20	8	rmrl2; rmdl3	7.64	8.07	8
+move.l (a1),(a0)		2091	20	4	the closing prefetch	3.64	4.36	4
+move.l d0,(a0)+		20c0	12	8	rmiw1/mmiw1; rmil2/mmil2	7.79	8.36	8
+move.l #,(a0)+		20fc 0000 1234	20	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.l (a1),(a0)+		20d1	20	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.21	8
+move.l d0,-(a0)		2100	12	12	the closing prefetch	11.93	12.21	12
+move.l #,-(a0)		213c 0000 1234	20	12	the closing prefetch	11.93	12.07	12
+move.l (a1),-(a0)		2111	20	12	the closing prefetch	11.36	12.50	12
+move.l d0,8(a0)		2140 0008	16	8	rmrl2; rmdl3	7.79	8.07	8
+move.l #,8(a0)		217c 0000 1234 0008	24	8	rmrl2; rmdl3	7.36	8.07	8
+move.l (a1),8(a0)		2151 0008	24	4	the closing prefetch	3.64	4.07	4
+move.l d0,8(a0,d5.w)		2180 5008	18	8	rmrl2; rmdl3	7.93	8.07	8
+move.l #,8(a0,d5.w)		21bc 0000 1234 5008	26	8	rmrl2; rmdl3	7.93	8.07	8
+move.l (a1),8(a0,d5.w)		2191 5008	26	4	the closing prefetch	3.21	4.07	4
+move.l d0,$9000.w		21c0 9000	16	4	the closing prefetch	3.93	4.07	4
+move.l #,$9000.w		21fc 0000 1234 9000	24	4	the closing prefetch	3.36	4.21	4
+move.l (a1),$9000.w		21d1 9000	24	4	the closing prefetch	3.07	4.07	4
+move.l d0,$FF1000.l		23c0 00ff 1000	20	4	the closing prefetch	3.64	4.07	4
+move.l #,$FF1000.l		23fc 0000 1234 00ff 1000	28	4	the closing prefetch	2.50	4.21	4
+move.l (a1),$FF1000.l		23d1 00ff 1000	28	4	the closing prefetch	3.79	4.21	4
+move.l a1,(a0)		2089	12	8	rmrl2; rmdl3	7.93	8.36	8
+move.l -(a1),(a0)		20a1	22	4	the closing prefetch	3.64	4.79	4
+move.l 8(a1),(a0)		20a9 0008	24	4	the closing prefetch	3.64	4.07	4
+move.l $FF5000.l,(a0)		20b9 00ff 5000	28	4	the closing prefetch	3.21	4.36	4
+move.l 2(pc),(a0)		20ba 0002	24	4	the closing prefetch	3.64	4.07	4
+move.l a1,$FF1000.l		23c9 00ff 1000	20	4	the closing prefetch	3.79	4.21	4
+move.l -(a1),$FF1000.l		23e1 00ff 1000	30	4	the closing prefetch	3.93	4.36	4
+move.l 8(a1),$FF1000.l		23e9 0008 00ff 1000	32	4	the closing prefetch	3.79	4.21	4
+move.l $FF5000.l,$FF1000.l		23f9 00ff 5000 00ff 1000	36	4	the closing prefetch	3.64	4.36	4
+move.l 2(pc),$FF1000.l		23fa 0002 00ff 1000	32	4	the closing prefetch	3.64	4.36	4
+move.l a1,(a0)+		20c9	12	8	rmiw1/mmiw1; rmil2/mmil2	7.50	8.07	8
+move.l -(a1),(a0)+		20e1	22	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.07	8
+move.l 8(a1),(a0)+		20e9 0008	24	8	rmiw1/mmiw1; rmil2/mmil2	7.79	8.21	8
+move.l $FF5000.l,(a0)+		20f9 00ff 5000	28	8	rmiw1/mmiw1; rmil2/mmil2	7.93	8.50	8
+move.l 2(pc),(a0)+		20fa 0002	24	8	rmiw1/mmiw1; rmil2/mmil2	7.50	8.21	8
+clr.b d3		4203	4	4	the closing prefetch	3.93	4.07	4
+clr.b (a0)		4210	12	8	the closing prefetch	7.79	8.36	8
+clr.b (a0)+		4218	12	8	the closing prefetch	7.93	8.07	8
+clr.b -(a0)		4220	14	8	the closing prefetch	7.93	8.07	8
+clr.b 8(a0)		4228 0008	16	8	the closing prefetch	7.79	8.21	8
+clr.b 8(a0,d5.w)		4230 5008	18	8	the closing prefetch	7.93	8.07	8
+clr.b $9000.w		4238 9000	16	8	the closing prefetch	7.64	8.07	8
+clr.b $FF1000.l		4239 00ff 1000	20	8	the closing prefetch	7.93	8.07	8
+add.b d0,(a0)		d110	12	8	the closing prefetch	7.93	8.07	8
+add.b d0,(a0)+		d118	12	8	the closing prefetch	7.93	8.07	8
+add.b d0,-(a0)		d120	14	8	the closing prefetch	7.93	8.07	8
+add.b d0,$FF1000.l		d139 00ff 1000	20	8	the closing prefetch	7.79	8.07	8
+addi.b #,(a0)		0610 0001	16	8	the closing prefetch	7.93	8.21	4
+addq.b #1,(a0)		5210	12	8	the closing prefetch	7.93	8.07	8
+neg.b (a0)		4410	12	8	the closing prefetch	7.93	8.07	8
+eor.b d0,(a0)		b110	12	8	the closing prefetch	7.93	8.07	8
+addx.b -(a1),-(a0)		d109	18	12	asxw4; asbb4	11.79	12.07	14
+clr.w d3		4243	4	4	the closing prefetch	3.93	4.07	4
+clr.w (a0)		4250	12	8	the closing prefetch	7.93	8.07	8
+clr.w (a0)+		4258	12	8	the closing prefetch	7.93	8.07	8
+clr.w -(a0)		4260	14	8	the closing prefetch	7.79	8.07	8
+clr.w 8(a0)		4268 0008	16	8	the closing prefetch	7.79	8.07	8
+clr.w 8(a0,d5.w)		4270 5008	18	8	the closing prefetch	7.93	8.21	8
+clr.w $9000.w		4278 9000	16	8	the closing prefetch	7.64	8.21	8
+clr.w $FF1000.l		4279 00ff 1000	20	8	the closing prefetch	7.79	8.07	8
+add.w d0,(a0)		d150	12	8	the closing prefetch	7.79	8.50	8
+add.w d0,(a0)+		d158	12	8	the closing prefetch	7.93	8.07	8
+add.w d0,-(a0)		d160	14	8	the closing prefetch	7.93	8.07	8
+add.w d0,$FF1000.l		d179 00ff 1000	20	8	the closing prefetch	7.93	8.64	8
+addi.w #,(a0)		0650 0001	16	8	the closing prefetch	7.93	8.21	4
+addq.w #1,(a0)		5250	12	8	the closing prefetch	7.93	8.07	8
+neg.w (a0)		4450	12	8	the closing prefetch	7.93	8.07	8
+eor.w d0,(a0)		b150	12	8	the closing prefetch	7.36	8.07	8
+addx.w -(a1),-(a0)		d149	18	12	asxw4; asbb4	11.36	12.07	14
+clr.l d3		4283	6	6	the closing prefetch	5.93	6.07	6
+clr.l (a0)		4290	20	12	the closing prefetch	11.79	12.07	12
+clr.l (a0)+		4298	20	12	the closing prefetch	11.79	12.07	12
+clr.l -(a0)		42a0	22	12	the closing prefetch	11.93	12.21	12
+clr.l 8(a0)		42a8 0008	24	12	the closing prefetch	11.50	12.07	12
+clr.l 8(a0,d5.w)		42b0 5008	26	12	the closing prefetch	11.64	12.21	12
+clr.l $9000.w		42b8 9000	24	12	the closing prefetch	11.93	12.21	12
+clr.l $FF1000.l		42b9 00ff 1000	28	12	the closing prefetch	11.79	12.21	12
+add.l d0,(a0)		d190	20	12	the closing prefetch	11.93	12.07	12
+add.l d0,(a0)+		d198	20	12	the closing prefetch	11.64	12.07	12
+add.l d0,-(a0)		d1a0	22	12	the closing prefetch	11.79	12.07	12
+add.l d0,$FF1000.l		d1b9 00ff 1000	28	12	the closing prefetch	11.93	12.21	12
+addi.l #,(a0)		0690 0000 0001	28	12	the closing prefetch	11.79	12.21	4
+addq.l #1,(a0)		5290	20	12	the closing prefetch	11.93	12.07	12
+neg.l (a0)		4490	20	12	the closing prefetch	11.79	12.36	12
+eor.l d0,(a0)		b190	20	12	the closing prefetch	11.93	12.21	12
+addx.l -(a1),-(a0)		d189	30	12	asxl7	10.36	13.21	12
+asl.w (a0)		e1d0	12	8	the closing prefetch	7.79	8.07	8
+bset d0,(a0)		01d0	12	8	the closing prefetch	7.93	8.21	8
+bset #1,(a0)		08d0 0001	16	8	the closing prefetch	7.93	8.21	8
+tas (a0)		4ad0	14	4	the closing prefetch	3.93	4.07	4
+st (a0)		50d0	12	8	the closing prefetch	7.93	8.07	8
+nbcd (a0)		4810	12	8	the closing prefetch	7.36	8.07	8
+abcd -(a1),-(a0)		c109	18	12	asxw4; asbb4	11.36	12.07	14
+move sr,(a0)		40d0	12	8	the closing prefetch	7.93	8.07	4
+movem.w d0,(a0)		4890 0001	12	4	the closing prefetch	3.93	4.07	4
+movem.w d0-d3,(a0)		4890 000f	24	4	the closing prefetch	3.93	4.07	4
+movem.l d0,(a0)		48d0 0001	16	4	the closing prefetch	3.93	4.07	4
+movem.l d0-d3,(a0)		48d0 000f	40	4	the closing prefetch	3.79	4.64	4
+movem.w d0-d1,-(a0)		48a0 c000	16	4	the closing prefetch	3.79	4.64	4
+movem.l d0-d1,-(a0)		48e0 c000	24	4	the closing prefetch	3.93	4.07	4
+movem.l d0-d1,8(a0)		48e8 0003 0008	28	4	the closing prefetch	3.93	4.64	4
+movem.l d0-d1,$FF1000.l		48f9 0003 00ff 1000	32	4	the closing prefetch	3.79	4.07	4
+movem.w (a1),d2-d3		4c91 000c	20	4	the closing prefetch	3.93	4.21	4
+movem.l (a1)+,d2-d3		4cd9 000c	28	24	popm2	23.79	24.21	4
+movep.w d0,0(a0)		0188 0000	16	4	the closing prefetch	3.93	4.07	4
+movep.l d0,0(a0)		01c8 0000	24	4	the closing prefetch	3.79	4.07	4
+movep.w 0(a1),d3		0709 0000	16	8	mpiw3	7.93	8.07	10
+movep.l 0(a1),d3		0749 0000	24	8	mpiw3	7.93	8.07	10
+tst.w (a1)		4a51	8	4	the closing prefetch	3.93	4.21	4
+tst.l (a1)		4a91	12	4	the closing prefetch	3.93	4.07	4
+cmp.w (a1),d3		b651	8	4	the closing prefetch	3.64	4.07	4
+add.l (a1),d3		d691	14	6	the closing prefetch	5.79	6.07	6
+add.l d0,d3		d680	8	8	the closing prefetch	7.93	8.07	8
+add.w d0,d3		d640	4	4	the closing prefetch	3.93	4.07	4
+addq.l #1,d3		5283	8	8	the closing prefetch	7.93	8.07	8
+moveq #1,d3		7601	4	4	the closing prefetch	3.93	4.07	4
+exg d2,d3		c543	6	6	the closing prefetch	5.79	6.07	6
+lsl.w #8,d3		e14b	22	22	the closing prefetch	21.36	22.07	22
+lsl.l #1,d3		e38b	10	10	the closing prefetch	9.93	10.21	10
+mulu d0,d3		c6c0	42	42	the closing prefetch	41.79	42.07	42
+divu d0,d3	7663	86c0	134	4	the closing prefetch	3.79	4.36	4
+btst d0,d3		0103	6	6	the closing prefetch	5.79	6.07	6
+bset d0,d3		01c3	6	6	the closing prefetch	5.93	6.07	6
+btst #1,(a1)		0811 0001	12	4	the closing prefetch	3.93	4.36	4
+lea 8(a0),a2		45e8 0008	8	4	the closing prefetch	3.93	4.07	4
+pea (a0)		4850	12	12	the closing prefetch	11.93	12.07	12
+pea $FF1000.l		4879 00ff 1000	20	4	the closing prefetch	3.93	4.07	4
+link a2,#-8		4e52 fff8	16	12	link3	11.93	12.07	14
+beq.s taken	4a44	6702 4e71	10	4	the closing prefetch	3.50	4.07	4
+bne.s not taken	4a44	6602	8	4	the closing prefetch	3.93	4.07	4
+beq.w taken	4a44	6700 0002	10	4	the closing prefetch	3.79	4.07	4
+bne.w not taken	4a44	6600 0002	12	4	the closing prefetch	3.21	4.07	4
+bra.s		6002 4e71	10	4	the closing prefetch	3.93	4.07	4
+bra.w		6000 0002	10	4	the closing prefetch	3.93	4.07	4
+bsr.w		6100 0002	18	4	the closing prefetch	3.93	4.07	4
+jmp (pc)		4efa 0002	10	4	the closing prefetch	3.93	4.07	4
+jsr (pc)		4eba 0002	18	4	the closing prefetch	3.79	4.07	4
+dbra taken	7809	51cc 0002	10	4	the closing prefetch	3.93	4.21	4
+dbra expired	7800	51cc 0002	14	4	the closing prefetch (not in the charts)	3.93	4.07	4
+dbeq, condition true	4a44	57cc 0002	12	4	the closing prefetch	3.79	4.07	4
+cmpm.b (a1)+,(a0)+		b109	12	8	cmmw3	7.93	8.36	10
+cmpm.w (a1)+,(a0)+		b149	12	8	cmmw3	7.50	8.07	10
+cmpm.l (a1)+,(a0)+		b189	20	12	cmml4	11.93	12.07	14
+unlk a2	45f9 00ff 5000	4e5a	12	8	unlk2	7.93	8.07	8
+movem.w (a1)+,d2-d3		4c99 000c	20	16	popm2	15.50	16.50	4
+movem.w (a1)+,d0-d3		4c99 000f	28	24	popm2	23.64	24.07	4
+movem.l (a1)+,d0-d3		4cd9 000f	44	40	popm2	39.64	40.50	4
+movem.l 8(a1),d2-d3		4ce9 000c 0008	32	4	the closing prefetch	3.93	4.07	4
+movem.l $FF5000.l,d2-d3		4cf9 000c 00ff 5000	36	4	the closing prefetch	3.79	4.36	4
+pea 8(a0)		4868 0008	16	12	the closing prefetch	11.93	12.07	12
+pea 8(a0,d5.w)		4870 5008	20	14	peax4	13.93	14.21	14
+pea $9000.w		4878 9000	16	4	the closing prefetch	3.79	4.07	4
+lea 8(a0,d5.w),a2		45f0 5008	12	4	the closing prefetch	3.93	4.07	4
+lea $FF1000.l,a2		45f9 00ff 1000	12	4	the closing prefetch	3.93	4.21	4
+lea (a0),a2		45d0	4	4	the closing prefetch	3.79	4.07	4
+subx.l -(a1),-(a0)		9189	30	12	asxl7	11.93	12.50	12
+sbcd -(a1),-(a0)		8109	18	12	asxw4; asbb4	11.93	12.36	14
+abcd d0,d3		c700	6	6	the closing prefetch	5.93	6.07	6
+nbcd d3		4803	6	6	the closing prefetch	5.93	6.21	6
+addx.l d0,d3		d780	8	8	the closing prefetch	7.79	8.07	8
+neg.l d3		4483	6	6	the closing prefetch	5.79	6.07	6
+st d3		50c3	6	6	the closing prefetch	5.93	6.07	6
+sf d3		51c3	4	4	the closing prefetch	3.93	4.07	4
+sf (a0)		51d0	12	8	the closing prefetch	7.93	8.07	8
+tas d3		4ac3	4	4	the closing prefetch	3.93	4.07	4
+swap d3		4843	4	4	the closing prefetch	3.93	4.07	4
+ext.l d3		48c3	4	4	the closing prefetch	3.79	4.07	4
+bclr d0,(a0)		0190	12	8	the closing prefetch	7.93	8.07	8
+bclr d0,d3		0183	8	8	the closing prefetch	7.79	8.07	8
+btst d0,(a1)		0111	8	4	the closing prefetch	3.79	4.07	4
+bchg #1,d3		0843 0001	10	6	the closing prefetch	5.93	6.07	6
+chk d1,d3	7602	4781	10	4	the closing prefetch	3.79	4.07	4
+muls d0,d3		c7c0	42	42	the closing prefetch	41.79	42.36	42
+divs d0,d3	7663	87c0	148	4	the closing prefetch	2.93	4.36	4
+divu d0,d3 overflow	263c 007f 0000	86c0	10	4	the closing prefetch	3.50	4.07	4
+adda.w d0,a2		d4c0	8	8	the closing prefetch	7.93	8.07	8
+adda.l (a1),a2		d5d1	14	6	the closing prefetch	5.50	6.36	6
+subq.w #1,a2		534a	8	8	the closing prefetch	7.93	8.07	8
+cmpa.l d0,a2		b5c0	6	6	the closing prefetch	5.79	6.07	6
+cmp.l (a1),d3		b691	14	6	the closing prefetch	5.93	6.07	6
+cmpi.l #,d3		0c83 0000 0001	14	6	the closing prefetch	5.93	6.07	6
+cmpi.w #,(a1)		0c51 0001	12	4	the closing prefetch	3.93	4.21	4
+addi.l #,d3		0683 0000 0001	16	8	the closing prefetch	7.79	8.07	8
+move usp,a2		4e6a	4	4	the closing prefetch	3.93	4.07	4
+move a2,usp		4e62	4	4	the closing prefetch	3.93	4.07	4
+move sr,d3		40c3	6	6	the closing prefetch	5.79	6.07	6
+move d4,ccr		44c4	12	4	the closing prefetch	3.79	4.07	4
+move #$2000,sr		46fc 2000	16	4	the closing prefetch	3.93	4.07	4
+andi #$1F,ccr		023c 001f	20	4	the closing prefetch	3.79	5.21	4
+jmp (a2)	45fa 0004	4ed2	8	4	the closing prefetch	3.93	4.07	4
+jmp 2(pc,d5.w)		4efb 5002	14	4	the closing prefetch	3.64	4.07	4
+jsr (a2)	45fa 0004	4e92	16	4	the closing prefetch	3.79	4.21	4
+bsr.s		6102 4e71	18	4	the closing prefetch	3.79	4.07	4
+rts	487a 0004	4e75	16	4	the closing prefetch	3.79	4.07	4
+rtr	487a 0006 3f04	4e77	20	4	the closing prefetch	3.64	4.36	4
+reset		4e70	132	130	rset2	129.64	130.50	4

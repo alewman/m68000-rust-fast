@@ -2,8 +2,8 @@
 # SPDX-License-Identifier: MIT
 # Fetch the 68000 part of SingleStepTests/680x0 (Tom Harte's corpus) at the
 # revision m68000-python classifies. It has no license file: run only, never
-# committed, and (since 2026-12-03, licence clean-up wave 3) never kept inside
-# this MIT repository's working tree. Fetch it outside, into the directory
+# committed, and (since 2026-12-23; m68000-rust-fast since 2026-12-03) never
+# kept inside this MIT repository's working tree. Fetch it outside, into the directory
 # SST_680X0 names (for example under $EMU_TOOLS_GPL); rung6.sh reads it there.
 # Usage: SST_680X0=<dir outside this repository> scripts/fetch_680x0.sh
 #        scripts/fetch_680x0.sh <dir outside this repository>

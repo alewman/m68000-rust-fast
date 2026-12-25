@@ -5,7 +5,7 @@
 # scripts/classify_680x0.py and m68k-680x0 both print the table, and the two
 # are diffed.
 # The corpus has no licence: run only, kept outside this repository (since
-# 2026-12-03) in the directory SST_680X0 names (scripts/fetch_680x0.sh).
+# 2026-12-23) in the directory SST_680X0 names (scripts/fetch_680x0.sh).
 # Usage: scripts/rung6.sh [corpus 68000/v1 directory] [m68000-python checkout] [python]
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/.." && pwd)

@@ -298,6 +298,10 @@ impl<B: Bus> M68000<B> {
         }
         self.cycles += 128;
         self.bus.reset_devices();
-        self.prefetch()
+        self.prefetch()?;
+        // IR is loaded by the second microword, before the pulse (rset2): an
+        // interrupt that rises during the pulse waits one more instruction.
+        self.ipl_clock = 2;
+        Ok(())
     }
 }

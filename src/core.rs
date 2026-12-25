@@ -191,6 +191,10 @@ pub struct M68000<B: Bus> {
     pub(crate) fault_pc: u32,
     pub(crate) opcode: u16, // the decoder's opcode: an address error stacks it as IR
     pub(crate) cycles: u32, // clocks of the step in progress
+    // The clock of the step at which the interrupt inputs were sampled: the
+    // start of the last microword that loads IR from IRC (the property
+    // ipl_sample_clock; docs/interrupt-lifecycle.md). -1: none was seen.
+    pub(crate) ipl_clock: i32,
     /// Clocks run since construction: the sum of every `step()` and
     /// `reset()`. The host may set it; only the E-clock phase of an
     /// autovectored interrupt acknowledge depends on it.
@@ -464,6 +468,9 @@ impl<B: Bus> M68000<B> {
     ///
     /// The opcode of the next instruction is then in IR and its first
     /// extension word in IRC (UM "Prefetch"; corpus `prefetch` pair).
+    /// The interrupt inputs are sampled as it begins (`ipl_sample_clock`);
+    /// the few handlers whose microcode loads IR earlier put their own clock
+    /// back afterwards.
     #[inline(always)]
     pub(crate) fn prefetch(&mut self) -> Step {
         let address = self.pc;
@@ -474,6 +481,7 @@ impl<B: Bus> M68000<B> {
         // odd jump target's caught in jump before the queue moves).
         self.ir = self.irc;
         self.opcode = self.irc;
+        self.ipl_clock = self.cycles as i32;
         self.cycles += 4;
         match self.bus_read_program(address) {
             Ok(word) => self.irc = word as u16,
@@ -492,6 +500,7 @@ impl<B: Bus> M68000<B> {
         let address = self.pc;
         self.fault_pc = address;
         self.ir = self.irc;
+        self.ipl_clock = self.cycles as i32;
         self.cycles += 4;
         match self.bus_read_program(address) {
             Ok(word) => self.irc = word as u16,
@@ -642,6 +651,7 @@ impl<B: Bus> M68000<B> {
             // DOC). The corpus has no such case (the reference's
             // docs/claims.md).
             self.halted = true;
+            self.ipl_clock = -1; // a prefetch before the fault took no instruction in
         }
     }
 }

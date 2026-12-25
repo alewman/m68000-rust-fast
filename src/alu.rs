@@ -491,8 +491,10 @@ impl<B: Bus> M68000<B> {
             self.r[8 + rx] = destination_address;
             let destination = (self.read_word(destination_address)? << 16) | low;
             let result = operation(self, destination, source, 4);
+            let sample = self.cycles; // IR is loaded with the first write (asxl7)
             self.write_word(destination_address.wrapping_add(2), result)?;
             self.prefetch()?;
+            self.ipl_clock = sample as i32;
             return self.write_word(destination_address, result >> 16);
         }
         let source_address = self.r[8 + ry].wrapping_sub(self.step_size(ry, size));
@@ -500,9 +502,11 @@ impl<B: Bus> M68000<B> {
         let source = self.read(size, source_address)?;
         let destination_address = self.r[8 + rx].wrapping_sub(self.step_size(rx, size));
         self.r[8 + rx] = destination_address;
+        let sample = self.cycles; // IR is loaded with the second operand's read (asxw4)
         let destination = self.read(size, destination_address)?;
         let result = operation(self, destination, source, size);
         self.prefetch()?;
+        self.ipl_clock = sample as i32;
         self.write(size, destination_address, result)
     }
 
@@ -544,6 +548,7 @@ impl<B: Bus> M68000<B> {
             self.read(size, address)?
         };
         let address = self.r[ax];
+        let sample = self.cycles; // IR is loaded with this operand's first read (cmmw3, cmml4)
         let destination = self.read(size, address)?;
         let step = if size != 4 {
             self.step_size(ax - 8, size)
@@ -552,7 +557,9 @@ impl<B: Bus> M68000<B> {
         };
         self.r[ax] = address.wrapping_add(step);
         self.cmp(destination, source, size);
-        self.prefetch()
+        self.prefetch()?;
+        self.ipl_clock = sample as i32;
+        Ok(())
     }
 
     // -- single operand (PRM 4-144, 4-146, 4-148, 4-73, 4-192, 4-190) ------------

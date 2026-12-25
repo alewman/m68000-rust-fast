@@ -104,10 +104,12 @@ impl<B: Bus> M68000<B> {
         let source = self.read_byte(source_address)?;
         let destination_address = self.r[8 + rx].wrapping_sub(self.step_size(rx, 1));
         self.r[8 + rx] = destination_address;
+        let sample = self.cycles; // IR is loaded with the second operand's read (asbb4)
         let destination = self.read_byte(destination_address)?;
         let (result, flags) = operation(destination, source, extend);
         self.set_bcd_flags(flags);
         self.prefetch()?;
+        self.ipl_clock = sample as i32;
         self.write_byte(destination_address, result)
     }
 
