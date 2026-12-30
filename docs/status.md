@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Status
 
-Where the fork stands on 2026-12-25, at commit `5df8911` (the merge of m68000-rust
+Where the fork stands on 2026-12-29: its code is commit `5df8911`'s (the merge of m68000-rust
 `b3783d7` and its carry of m68000-python `de16351`); the sections of 2026-12-22 below are
 the baseline it was carried on. Every count names the commit and the date of the run it came
 from. What the fork changed and how it was measured is in [fast.md](fast.md); what was tried
@@ -9,6 +9,26 @@ and removed is in [not-kept.md](not-kept.md).
 
 Every rung shows agreement with m68000-python, the Python reference, or with a test set the
 reference also runs. None is evidence about a real 68000.
+
+## The fault runner judges the unchanged copy first (2026-12-29, commit `967d930`)
+
+The merge of m68000-rust `e11b724`: `scripts/seeded_faults.py` had no control and took any failure
+of `cargo test`, and a run past its time limit, for a catch ([validation.md](validation.md), notes
+of 2026-12-29). `src/`, `tests/` and `build.rs` are `5df8911`'s. `serde`, which nothing used
+directly, is out of `Cargo.toml` and of the `std` feature.
+
+| Check, 2026-12-29 | Result |
+| --- | --- |
+| `python3 scripts/seeded_faults.py --self-test` | 4 of 4: a real fault caught, a change of a comment survives, a fault that kills the tests NOT JUDGED, one that does not compile BREAKS |
+| `python3 scripts/seeded_faults.py` | the control passes; **11 of 11 caught**: the parent's nine and the fork's two |
+| `cargo test --release`; `cargo fmt --check`; `cargo clippy --release --all-targets -- -D warnings`; `cargo build --release --no-default-features --lib` | 11 passed; clean; clean; builds |
+| Rungs 1, 5, 7, against m68000-python `de16351` on CPython 3.14.4 | 3 of 3 and 20 of 20 `traces are identical`; 131,070 lines the same |
+| Rung 4 | all 525,312 inputs agree |
+| Rungs 2, 3 and 6 (so not `scripts/ladder.sh` as a whole) | NOT RUN: SingleStepTests/m68000, the replay manifests and SingleStepTests/680x0 were not on this machine |
+
+rustc 1.101.0, Linux x86_64, offline: some crates of `Cargo.lock` were not on the machine, so these
+runs used near versions that were (flate2 1.1.11, crc32fast 1.5.6, serde_json 1.0.154, itoa
+1.0.19). They read the test data and write traces; the core uses none of them.
 
 ## The 68000's own sample (2026-12-25, commit `5df8911`)
 
@@ -92,7 +112,8 @@ says. A fresh A/B of `main` against m68000-rust `fd45f83` on three layouts is ow
 
 ## Upstream and downstream
 
-Upstream is m68000-rust; the last merge is `b3783d7` (commit `8ef88c9`), its carry of
+Upstream is m68000-rust; the last merge is `e11b724` (commit `967d930`), before it `b3783d7`
+(commit `8ef88c9`), its carry of
 m68000-python `de16351` (`ipl_sample_clock`), with `5df8911` putting rung 7 in
 `scripts/ladder.sh`. Through it the reference is m68000-python `de16351`.
 
