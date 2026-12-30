@@ -41,6 +41,7 @@ for count in (0, 5):
         sample = cpu.ipl_sample_clock
         print(f"{opcode:04x} {count} {clocks} {'-' if sample is None else sample}")
 EOF
+[ -s "$ours" ] && [ -s "$theirs" ] || { echo "rung 7: NOT RUN: a side said nothing" >&2; exit 2; }
 if cmp -s "$theirs" "$ours"; then
     echo "rung 7: ipl_sample_clock is the reference's for every opcode ($(wc -l < "$ours") lines)"
 else

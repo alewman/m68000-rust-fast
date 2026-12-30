@@ -18,14 +18,20 @@ start=$(date +%s)
 "$ROOT/scripts/rung7.sh" "$REFERENCE" "$PY" | tail -1
 # SingleStepTests/680x0 lives outside this repository, where SST_680X0 names (rung6.sh).
 "$ROOT/scripts/rung6.sh" "" "$REFERENCE" "$PYPY" | tail -1
+notrun="; rung 3, the game replays, NOT RUN (SKIP3=1)"
 if [ "${SKIP3:-0}" != 1 ]; then
+    notrun=""
+    jobs=()
     for game in genesis altbeast; do
         "$ROOT/scripts/rung3.sh" "$ROOT/external/replay-$game/manifest.json" "$REFERENCE" "$PYPY" \
             > "$ROOT/target/rung3-$game.log" 2>&1 &
+        jobs+=($!)
     done
-    wait
+    failed=0
+    for job in "${jobs[@]}"; do wait "$job" || failed=1; done
     cat "$ROOT"/target/rung3-*.log
     grep -q "traces are identical" "$ROOT/target/rung3-genesis.log"
     grep -q "traces are identical" "$ROOT/target/rung3-altbeast.log"
+    [ "$failed" = 0 ] || { echo "rung 3: a replay ended in an error"; exit 1; }
 fi
-echo "ladder clean in $(( $(date +%s) - start )) s"
+echo "ladder clean in $(( $(date +%s) - start )) s$notrun"

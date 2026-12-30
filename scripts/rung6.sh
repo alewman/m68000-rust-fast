@@ -16,6 +16,7 @@ if [ -z "$CORPUS" ] || [ ! -d "$CORPUS" ]; then
         "(scripts/fetch_680x0.sh fetches it there)" >&2
     exit 3
 fi
+[ -n "$(find "$CORPUS/" -maxdepth 1 -name '*.json.gz' -size +0 | head -1)" ] || { echo "rung 6: NOT RUN: no tests in $CORPUS" >&2; exit 3; }
 REFERENCE=${2:-"$ROOT/external/m68000-python"}
 PYTHON=${3:-"$REFERENCE/.venv/bin/python"}
 cargo build --release -q --manifest-path "$ROOT/Cargo.toml"
@@ -34,6 +35,7 @@ if [ -L "$link" ] && [ "$(readlink "$link")" != "$want" ]; then
 fi
 [ -e "$link" ] || ln -s "$want" "$link"
 "$PYTHON" "$REFERENCE/scripts/classify_680x0.py" 2>/dev/null > "$theirs"
+[ -s "$ours" ] && [ -s "$theirs" ] || { echo "rung 6: NOT RUN: a side said nothing" >&2; exit 2; }
 cat "$ours"
 if diff "$theirs" "$ours"; then
     echo "rung 6: the classification is the reference's, line for line"
