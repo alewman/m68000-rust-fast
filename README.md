@@ -102,7 +102,7 @@ tests, the format and lints are clean and `scripts/seeded_faults.py` catches all
 [docs/status.md](docs/status.md) has every command, count, commit and date.
 
 ```console
-cargo test --release                              # 11 tests, seconds, needs nothing else
+cargo test --release                              # 50 tests, seconds, needs nothing else
 cargo build --release --no-default-features --lib # the core without the standard library
 scripts/ladder.sh                                 # all seven rungs; SKIP3=1 leaves out the game runs
 python3 scripts/seeded_faults.py --list           # the seeded faults of the ipl_sample_clock rule

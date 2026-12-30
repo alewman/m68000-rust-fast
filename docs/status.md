@@ -10,6 +10,18 @@ and removed is in [not-kept.md](not-kept.md).
 Every rung shows agreement with m68000-python, the Python reference, or with a test set the
 reference also runs. None is evidence about a real 68000.
 
+## The parent's tests, and faults in the fork's own code (2026-12-30)
+
+`src/conformance.rs`, `src/trace.rs`, the check programs, rungs 1, 2, 5, 6 and 7, the tests and
+`scripts/rule_faults.txt` are m68000-rust's: the readers refuse what the reference refuses, and a rung that
+checked nothing does not pass. The core is unchanged. `cargo test --release`: 50 tests, nothing to fetch.
+
+The rule list has 131 faults, 13 of them in what only the fork has (the fast path of `step()`, the handlers
+made once per operand kind); the 11 tests before caught 50 of them. A random list of 600 one-token faults
+(513 judged) drawn afterwards: `cargo test` alone caught 294 before and 482 with these tests; seven of the 31
+missed were real holes and have tests now, 24 change nothing as far as reading shows. Beside m68000-rust in
+one program, 80,000,000 random steps over all 65,536 first words: no difference.
+
 ## The fault runner judges the unchanged copy first (2026-12-29, commit `967d930`)
 
 The merge of m68000-rust `e11b724`: `scripts/seeded_faults.py` had no control and took any failure
