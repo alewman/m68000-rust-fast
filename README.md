@@ -2,8 +2,7 @@
 # m68000-rust-fast
 
 > **Lineage:** m68000-python → m68000-rust → **m68000-rust-fast** → megadrive-rust-fast,
-> segacd-rust-fast · fixes start in m68000-python and flow down by merges ·
-> [family charter](https://github.com/alewman/emulator-lineage/blob/main/docs/charter.md)
+> segacd-rust-fast · fixes start in m68000-python and flow down by merges
 
 [![CI](https://github.com/alewman/m68000-rust-fast/actions/workflows/ci.yml/badge.svg)](https://github.com/alewman/m68000-rust-fast/actions/workflows/ci.yml)
 
@@ -18,6 +17,11 @@ switches to it with one line in `Cargo.toml`.
 if you need a core that builds without the standard library (it runs in WebAssembly). Otherwise
 use m68000-rust, which behaves identically and is the simpler thing to depend on. To learn the
 chip, read [m68000-python](https://github.com/alewman/m68000-python).
+
+```toml
+[dependencies]
+m68000-rust = { package = "m68000-rust-fast", git = "https://github.com/alewman/m68000-rust-fast", rev = "c93e0484a61a57fcd65a3a166cd60ca7926fa2a4" }
+```
 
 ## What works, and what does not
 
@@ -41,11 +45,6 @@ rewrite removed, so they cannot be rerun as written; no phone or handheld has be
 crate is version 0.1.0 and not on crates.io.
 
 ## A short example
-
-```toml
-[dependencies]
-m68000-rust = { package = "m68000-rust-fast", git = "https://github.com/alewman/m68000-rust-fast" }
-```
 
 ```rust
 use m68000_rust::{Bus, BusError, Cycle, M68000};
@@ -99,7 +98,7 @@ faster where that matters. Neither says anything about the real chip.
 The seven rungs were last run together at `5df8911` on 2026-12-25 against m68000-python
 `de16351` (804 s on a shared machine under load); `cargo test --release` passes 11
 tests, the format and lints are clean and `scripts/seeded_faults.py` catches all 11 faults
-(the parent's nine and two of the fork's own).
+(the parent's nine and two of the fork's own; again on 2026-12-29, the unchanged copy judged first).
 [docs/status.md](docs/status.md) has every command, count, commit and date.
 
 ```console
@@ -110,7 +109,7 @@ python3 scripts/seeded_faults.py --list           # the seeded faults of the ipl
 scripts/ab.sh BASE                                # the benchmark against commit BASE, three layouts
 ```
 
-The rungs need a m68000-python checkout, the test sets and the recorded game runs
+The scripts need git and Python 3.11 or newer. The rungs need a m68000-python checkout, the test sets and the recorded game runs
 ([docs/fast.md](docs/fast.md)). Continuous integration runs the format check, lints, tests, rungs 2 and 4.
 
 ## Where it sits in the family
@@ -120,7 +119,7 @@ the specification, where hardware behaviour is defined and corrected; the Rust o
 line by line and must match it on every bus cycle; the fast one (this) may optimise freely but
 must not change a cycle, and must show a speed gain on every code layout it is measured on. A
 wrong behaviour found here is reported to m68000-python, fixed there, and arrives here by merging
-m68000-rust. This fork last merged m68000-rust `b3783d7`, its carry of m68000-python `de16351`
+m68000-rust. This fork last merged m68000-rust `e11b724`, which has its carry of m68000-python `de16351`
 (whose `src/` is `4454d54`'s plus `ipl_sample_clock`). megadrive-rust-fast and
 segacd-rust-fast (not public yet) pin it at a fixed revision.
 

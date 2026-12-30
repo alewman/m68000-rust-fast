@@ -24,7 +24,7 @@ opened.
 | `build.rs`, `src/opcode_map.rs`, `src/ea_kinds.rs` | the opcode rules moved to build time; own | clean |
 | Specialised MOVE/TST handlers, inlining, `no_std` core | own restructuring of the transcription | clean |
 | `src/bin/m68k-replay-bench.rs`, `scripts/ab.sh`, `bench.sh`, `pgo.sh`, `ladder.sh`, `wasm-check.*` | own tooling | clean |
-| `scripts/fetch_*.sh`, `tests/data/*` | as m68000-rust (SST MIT; 680x0 no licence, run only; flamewing GPL-3.0 run, hash only; own manifests; `tests/data/ipl_sampling.tsv` is m68000-python's own `validation/ipl_sampling.tsv`) | clean |
+| `scripts/fetch_*.sh`, `tests/data/*` | as m68000-rust (SST MIT; 680x0 no licence, run only; flamewing's verifier GPL-3.0, fetched by no script, its table's hash only; own manifests; `tests/data/ipl_sampling.tsv` is m68000-python's own `validation/ipl_sampling.tsv`) | clean |
 | `scripts/seeded_faults.py` | own (2026-12-25), as m68000-rust's | clean |
 | SPDX headers | `// SPDX-License-Identifier: MIT` on every `src/`, `tests/` file and `build.rs` (2026-11-19) | clean |
 
