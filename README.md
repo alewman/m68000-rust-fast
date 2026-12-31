@@ -95,14 +95,17 @@ faster where that matters. Neither says anything about the real chip.
 | Speed, three code layouts (`scripts/ab.sh`) | base and candidate built three ways and timed alternately on one core | a change is kept only if it wins on every layout; a single build can win by where the linker puts code |
 | Speed in a whole machine | the family's Mega Drive and Neo Geo emulators with and without this fork | 1.0% to 1.7%, and no measurable gain |
 
-The seven rungs were last run together at `5df8911` on 2026-12-25 against m68000-python
-`de16351` (804 s on a shared machine under load); `cargo test --release` passes 11
-tests, the format and lints are clean and `scripts/seeded_faults.py` catches all 11 faults
-(the parent's nine and two of the fork's own; again on 2026-12-29, the unchanged copy judged first).
+The seven rungs were last run together at `80c805c` on 2026-12-31 against m68000-python
+`652675a` (`scripts/ladder.sh`, clean in 545 s): `cargo test --release` passes 53 tests (14
+conformance_kit, 1 instruction_words, 7 ipl_sample, 3 json_text, 23 manual_rules, 1
+reference_sweep, 2 rung1, 1 runners, 1 doc); the format and lints are clean; `cargo build
+--release --no-default-features --lib` builds; and `scripts/seeded_faults.py` catches all 11
+faults (the parent's nine and two of the fork's own) and all 131 rule faults (`--rules`); the
+unchanged copy is judged first.
 [docs/status.md](docs/status.md) has every command, count, commit and date.
 
 ```console
-cargo test --release                              # 50 tests, seconds, needs nothing else
+cargo test --release                              # 53 tests, seconds, needs nothing else
 cargo build --release --no-default-features --lib # the core without the standard library
 scripts/ladder.sh                                 # all seven rungs; SKIP3=1 leaves out the game runs
 python3 scripts/seeded_faults.py --list           # the seeded faults of the ipl_sample_clock rule

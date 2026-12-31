@@ -1,14 +1,40 @@
 <!-- SPDX-License-Identifier: MIT -->
 # Status
 
-Where the fork stands on 2026-12-29: its code is commit `5df8911`'s (the merge of m68000-rust
-`b3783d7` and its carry of m68000-python `de16351`); the sections of 2026-12-22 below are
-the baseline it was carried on. Every count names the commit and the date of the run it came
-from. What the fork changed and how it was measured is in [fast.md](fast.md); what was tried
-and removed is in [not-kept.md](not-kept.md).
+Where the fork stands on 2026-12-31: its code is commit `80c805c`'s (the parent's reader mends
+on `03f5ea4`, whose core is m68000-python `de16351`'s); the sections below are the baseline it
+was carried on. Every count names the commit and the date of the run it came from. What the fork
+changed and how it was measured is in [fast.md](fast.md); what was tried and removed is in
+[not-kept.md](not-kept.md).
 
 Every rung shows agreement with m68000-python, the Python reference, or with a test set the
 reference also runs. None is evidence about a real 68000.
+
+## The parent's reader mends merged (2026-12-31, branch `reader-mends-2026-12-31`)
+
+m68000-rust's four reader commits (`7df483d`, `2707fe3`, `5b97423`, `0995b67` at the parent,
+following m68000-python `652675a`: `f5877bb`, `14aa420`, `b92a2fa`) carried here as `b596aaf`,
+`624fae3`, `c21923a`, `80c805c` (the trees are the parent's; replayed with author
+`alewman <alewman@gmail.com>`): `src/trace.rs` and `src/conformance.rs` refuse an access whose
+value does not fit its size, a word access at an odd address, a record whose kind disagrees with
+its before, a file entry past the end of its file, and non-ASCII instruction hex text;
+`tests/conformance_kit.rs` gains the three tests (11 -> 14 functions, schema table 25 rows, file
+cases 15). The core is unchanged. The fetch pin stays `de16351`; the rungs ran against a
+checkout of `652675a` named through `M68000_PYTHON_COMMIT`.
+
+Run on Linux x86_64, rustc 1.100.1, the reference at `652675a` on CPython 3.12.3 (rungs 1, 5, 7)
+and PyPy 7.3.23 (rungs 3, 6), `CARGO_BUILD_JOBS=4`:
+
+| Check | Result |
+| --- | --- |
+| `cargo fmt --check`; `cargo clippy --release --all-targets -- -D warnings` | clean; clean |
+| `cargo test --release` | 53 pass (conformance_kit 14, instruction_words 1, ipl_sample 7, json_text 3, manual_rules 23, reference_sweep 1, rung1 2, runners 1, doc 1) |
+| `cargo build --release --no-default-features --lib` | builds |
+| `python3 scripts/test_scripts.py` | 10 tests pass |
+| `scripts/ladder.sh`, all seven rungs | clean in 545 s: rung 1 3 of 3 `traces are identical`; rung 2 `TOTAL: 317500 passed, 0 failed / 317500 cases in 127 files; step_clocks checked in 261894`; rung 4 `BCD tables: all 525,312 inputs agree`; rung 5 20 of 20 `traces are identical`; rung 7 131,070 lines; rung 6 `the classification is the reference's, line for line` (787,660 of 1,000,060 agree); rung 3 genesis 28,253,448 records / 306,763,197 clocks and altbeast 24,597,382 records / 263,504,451 clocks, both `traces are identical` |
+| `python3 scripts/seeded_faults.py --self-test` | 4 of 4 as they must be |
+| `python3 scripts/seeded_faults.py` | control passes; **11 of 11 caught** |
+| `python3 scripts/seeded_faults.py --rules` | control passes; **131 of 131 caught** |
 
 ## The parent's tests, and faults in the fork's own code (2026-12-30)
 
